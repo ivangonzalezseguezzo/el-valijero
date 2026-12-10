@@ -1,9 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
-import { configured, rpc, useRoom, type State, type Temp } from './game'
+import { useRoom, type State, type Temp } from './game'
+import Home, { type Session } from './Home'
 
-const AVATARS = ['🕴️', '👩‍💼', '👨‍⚖️', '🤵', '👵', '🧔', '😎', '🤑']
-const NAMES = ['DiputadoNuevo', 'MinistraExpress', 'SenadorTurbo', 'ElInterventor']
 const HEAT: Record<Temp, string> = { cold: '❄️ Frío', warm: '🌡️ Tibio', hot: '🔥 CALIENTE' }
 const LETTERS = ['A', 'B', 'C', 'D']
 
@@ -15,7 +14,6 @@ const HELP = {
 }
 const ROUNDS = 3
 
-type Session = { room_id: string; code: string }
 type Room = ReturnType<typeof useRoom>
 type Props = { state: State; room: Room; roomId: string }
 
@@ -36,55 +34,6 @@ export default function App() {
       )}
       {room.error && <p className="error">{room.error}</p>}
     </main>
-  )
-}
-
-function Home({ onEnter }: { onEnter: (s: Session) => void }) {
-  const [nick, setNick] = useState(
-    () => localStorage.getItem('nick') ?? NAMES[Math.floor(Math.random() * NAMES.length)],
-  )
-  const [avatar, setAvatar] = useState(() => localStorage.getItem('avatar') ?? AVATARS[0])
-  const [code, setCode] = useState('')
-  const [error, setError] = useState(
-    configured ? '' : 'Falta el archivo .env con VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY',
-  )
-  const [busy, setBusy] = useState(false)
-
-  async function enter(fn: 'create_room' | 'join_room') {
-    setBusy(true)
-    localStorage.setItem('nick', nick)
-    localStorage.setItem('avatar', avatar)
-    try {
-      const args = { p_nickname: nick.trim() || 'Anónimo', p_avatar: avatar }
-      onEnter(await rpc<Session>(fn, fn === 'join_room' ? { ...args, p_code: code } : args))
-    } catch (e) {
-      setError((e as Error).message)
-      setBusy(false)
-    }
-  }
-
-  return (
-    <div className="m-auto flex w-full max-w-sm flex-col items-center gap-4 pt-8 text-center">
-      <span className="stamp stamp-red">CONFIDENCIAL</span>
-      <h1 className="logo">EL VALIJERO 💼</h1>
-      <p>Uno de tu gabinete se está llevando la plata. Descubrilo en 30 segundos.</p>
-      <div className="flex flex-wrap justify-center gap-1">
-        {AVATARS.map((a) => (
-          <button key={a} onClick={() => setAvatar(a)} className={`suspect text-2xl ${a === avatar ? 'selected' : ''}`}>{a}</button>
-        ))}
-      </div>
-      <input value={nick} onChange={(e) => setNick(e.target.value)} maxLength={20} aria-label="Nickname" className="input w-full" />
-      <button disabled={busy} onClick={() => enter('create_room')} className="btn btn-primary w-full">
-        Armar Ministerio (Crear Sala)
-      </button>
-      <div className="flex w-full gap-2">
-        <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={4} placeholder="CÓDIGO" className="input w-0 flex-1" />
-        <button disabled={busy || code.length < 4} onClick={() => enter('join_room')} className="btn btn-secondary">
-          Entrar con Código
-        </button>
-      </div>
-      {error && <p className="error">{error}</p>}
-    </div>
   )
 }
 

@@ -1,0 +1,41 @@
+/* Pantalla de inicio */
+.screen:has(.h-home) { max-width: 64rem; }
+body { background: radial-gradient(ellipse 90% 60% at 50% 0%, #1f5a42 0%, #0e2a20 55%, #07170f 100%) fixed; }
+.h-home { display: flex; flex-direction: column; gap: 1.25rem; }
+.h-news { display: flex; overflow: hidden; background: #f1e9d0; color: #14261e; border-radius: .4rem; font-weight: 700; font-size: .85rem; white-space: nowrap; }
+.h-news b { background: #a3140c; color: #fff; font-family: Anton, Impact, sans-serif; font-weight: 400; padding: .45rem .75rem; z-index: 1; }
+.h-news div { display: flex; width: max-content; animation: h-scroll 28s linear infinite; }
+.h-news span { padding: .5rem 0 0 .75rem; white-space: pre; }
+@keyframes h-scroll { to { transform: translateX(-50%); } }
+.h-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: center; }
+@media (min-width: 52rem) { .h-cols { grid-template-columns: 1.1fr 1fr; gap: 3rem; padding-top: 1.5rem; } }
+.h-hero { text-align: center; }
+.h-art { position: relative; width: max-content; margin: 0 auto; filter: drop-shadow(0 14px 12px #0008); }
+.h-art svg { display: block; }
+.h-stamp { position: absolute; right: -1.5rem; bottom: .25rem; font-family: Anton, Impact, sans-serif; font-size: 1.25rem; color: #a3140c; background: #f1e9d0; border: 4px double #a3140c; padding: .1rem .6rem; border-radius: .25rem; }
+.h-title { font-family: Anton, Impact, sans-serif; font-size: clamp(3.75rem, 19vw, 6.5rem); line-height: 1.05; color: #f0c93a; text-shadow: 0 3px 0 #8a6d14, 0 7px 0 #06140e; margin: .5rem 0 .75rem; }
+.h-title small { display: block; font-size: .32em; letter-spacing: .6em; text-indent: .6em; color: #f1e9d0; text-shadow: none; }
+.h-lead { font-size: 1.15rem; font-weight: 700; max-width: 24rem; margin: 0 auto; text-wrap: balance; }
+.h-lead mark { background: #f0c93a; color: #14140f; padding: 0 .25rem; box-decoration-break: clone; }
+.h-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: 1.25rem; }
+.h-steps li { background: #0006; border-top: 3px solid #c9a227; border-radius: .4rem; padding: .6rem .4rem; font-size: .75rem; line-height: 1.35; }
+.h-steps b { display: block; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 1.1rem; text-transform: uppercase; color: #f0c93a; margin-bottom: .2rem; }
+.h-file { position: relative; display: flex; flex-direction: column; gap: .75rem; background: #f1e9d0; color: #14261e; border-radius: 0 .9rem .9rem .9rem; padding: 1.25rem; margin-top: 1.75rem; box-shadow: 0 8px 0 #b9ad87, 0 24px 40px #0008; }
+.h-tab { position: absolute; bottom: 100%; left: 0; background: #f1e9d0; border-radius: .6rem .6rem 0 0; padding: .35rem 1rem; font-family: Anton, Impact, sans-serif; text-transform: uppercase; }
+.h-label { font-size: .75rem; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; margin-bottom: -.35rem; }
+.h-faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.h-face { aspect-ratio: 1; max-height: 5rem; width: 100%; font-size: 2.1rem; background: #fffaf0; border: 2px solid #14261e33; border-radius: .6rem; transition: transform .12s; }
+.h-face:hover { transform: translateY(-3px); }
+.h-face[aria-pressed="true"] { background: #f0c93a; border: 3px solid #14261e; box-shadow: 0 4px 0 #14261e; transform: rotate(-4deg) scale(1.05); }
+.h-input { width: 100%; min-width: 0; background: #fffaf0; color: #14261e; border: 2px solid #14261e; border-radius: .5rem; padding: .7rem; font-weight: 700; text-align: center; }
+.h-go, .h-enter { font-family: Anton, Impact, sans-serif; text-transform: uppercase; letter-spacing: .03em; border-radius: .6rem; transition: transform .08s, box-shadow .08s; }
+.h-go { background: #a3140c; color: #fff; font-size: 1.6rem; padding: .85rem; box-shadow: 0 6px 0 #5c0a05; margin-top: .25rem; }
+.h-go:active:enabled { transform: translateY(5px); box-shadow: 0 1px 0 #5c0a05; }
+.h-or { display: flex; align-items: center; gap: .75rem; font-size: .8rem; font-weight: 700; margin-top: .4rem; }
+.h-or::before, .h-or::after { content: ""; flex: 1; border-top: 2px dashed #14261e55; }
+.h-join { display: flex; gap: .5rem; }
+.h-code { flex: 1; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 1.5rem; letter-spacing: .4em; text-transform: uppercase; }
+.h-code::placeholder { color: #14261e66; }
+.h-enter { background: #14261e; color: #f1e9d0; font-size: 1.25rem; padding: 0 1.5rem; }
+.h-face:focus-visible, .h-input:focus-visible, .h-go:focus-visible, .h-enter:focus-visible { outline: 3px solid #a3140c; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .h-news div { animation: none; } }

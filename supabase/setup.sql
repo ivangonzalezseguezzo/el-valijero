@@ -117,6 +117,12 @@ begin
   if v_n < 3 then raise exception 'Faltan jugadores (mínimo 3)'; end if;
   if exists (select 1 from rounds where room_id = p_room_id and phase <> 'results') then raise exception 'Ya hay una ronda en curso'; end if;
 
+  -- partida de 3 rondas: al empezar otra gestión se reinician los puntajes
+  if (select count(*) from rounds where room_id = p_room_id) >= 3 then
+    delete from rounds where room_id = p_room_id;
+    update room_players set score = 0 where room_id = p_room_id;
+  end if;
+
   select w.* into v_work from public_works w
     order by (select count(*) from rounds r where r.room_id = p_room_id and r.work_id = w.id), random() limit 1;
   -- se mezclan las partidas para que la posición no delate la offshore

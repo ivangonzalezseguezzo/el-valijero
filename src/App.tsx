@@ -7,6 +7,14 @@ const NAMES = ['DiputadoNuevo', 'MinistraExpress', 'SenadorTurbo', 'ElIntervento
 const HEAT: Record<Temp, string> = { cold: '❄️ Frío', warm: '🌡️ Tibio', hot: '🔥 CALIENTE' }
 const LETTERS = ['A', 'B', 'C', 'D']
 
+// [ministro, valijero]
+const HELP = {
+  memo: ['Uno de ustedes no sabe cuál es la obra y se está llevando la plata.', 'Sos vos. Poné plata en la 💼 sin que se note.'],
+  budgeting: ['Gastá como alguien que conoce la obra.', 'Cada ficha en la 💼 son $20M. Copiá al resto para disimular.'],
+  auditing: ['Tocá a quien gastó raro. Si lo agarran, cobrás $25M.', 'Acusá a otro. Si hay empate, zafás.'],
+}
+const ROUNDS = 3
+
 type Session = { room_id: string; code: string }
 type Room = ReturnType<typeof useRoom>
 type Props = { state: State; room: Room; roomId: string }
@@ -59,7 +67,7 @@ function Home({ onEnter }: { onEnter: (s: Session) => void }) {
     <div className="m-auto flex w-full max-w-sm flex-col items-center gap-4 pt-8 text-center">
       <span className="stamp stamp-red">CONFIDENCIAL</span>
       <h1 className="logo">EL VALIJERO 💼</h1>
-      <p>Todos saben cuál es la obra. Menos el que se la está llevando.</p>
+      <p>Uno de tu gabinete se está llevando la plata. Descubrilo en 30 segundos.</p>
       <div className="flex flex-wrap justify-center gap-1">
         {AVATARS.map((a) => (
           <button key={a} onClick={() => setAvatar(a)} className={`suspect text-2xl ${a === avatar ? 'selected' : ''}`}>{a}</button>
@@ -155,7 +163,7 @@ function Table({ state, room, roomId }: Props) {
   return (
     <>
       <div className="ticker flex items-center justify-between">
-        <span>Ronda {round.number}</span>
+        <span>Ronda {round.number}/{ROUNDS}</span>
         <span>{{ budgeting: dealing ? 'MEMO SECRETO' : 'REPARTÍ EL PRESUPUESTO', auditing: '🚨 ALLANAMIENTO', results: 'FALLO' }[round.phase]}</span>
         <span className={`clock ${left <= 5 ? 'clock-urgent' : ''}`}>{Math.ceil(left)}s</span>
       </div>
@@ -181,6 +189,10 @@ function Table({ state, room, roomId }: Props) {
           <p className="text-xs font-bold tracking-widest">OBRA APROBADA</p>
           <p className="text-2xl font-black">{round.project}</p>
         </section>
+      )}
+
+      {round.phase !== 'results' && (
+        <p className="text-center font-bold">{HELP[dealing ? 'memo' : round.phase][round.is_valijero ? 1 : 0]}</p>
       )}
 
       {round.carpetazo != null && round.phase !== 'results' && (
@@ -272,6 +284,15 @@ function Results({ state, room, roomId }: Props) {
   const round = state.round!
   const valijero = state.players.find((p) => p.user_id === round.valijero)!
   const ranking = [...state.players].sort((a, b) => b.score - a.score)
+  const final = round.number >= ROUNDS
+  function why(p: State['players'][number]) {
+    const offshore = round.offshore ?? 0
+    if (p.user_id === round.valijero)
+      return round.caught ? 'Allanado: $0' : `Desvió ${p.chips?.[offshore] ?? 0} ficha(s) a la 💼 + impunidad`
+    const folder = p.carpetazo != null && (p.chips?.[p.carpetazo - 1] ?? 0) > 0
+    if (round.caught) return p.points ? (folder ? 'Lo cazó + carpetazo' : 'Lo cazó') : 'No lo vio venir'
+    return folder ? 'Cobró su carpetazo' : 'Se la hicieron en la cara'
+  }
   return (
     <section className="flex flex-col items-center gap-3 text-center">
       <motion.span initial={{ scale: 4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
@@ -279,15 +300,23 @@ function Results({ state, room, roomId }: Props) {
         {round.caught ? 'ALLANADO' : 'CAUSA PRESCRIPTA'}
       </motion.span>
       <p className="text-xl font-black">{valijero.avatar} {valijero.nickname} era el Valijero</p>
+      <p>La 💼 era: <b>{round.options[round.offshore ?? 0]}</b></p>
+      {final && (
+        <div className="panel w-full">
+          <p className="font-black">BOLETÍN FINAL</p>
+          <p className="text-5xl">{ranking[0].avatar}</p>
+          <p className="text-2xl font-black">{ranking[0].nickname} se quedó con ${ranking[0].score}M</p>
+        </div>
+      )}
       <div className="flex w-full flex-col gap-1">
         {ranking.map((p, i) => (
           <div key={p.user_id} className="ranking-row">
-            <span>{['🥇', '🥈', '🥉'][i] ?? '▫️'} {p.avatar} {p.nickname} {p.carpetazo != null && '📎'}</span>
+            <span>{['🥇', '🥈', '🥉'][i] ?? '▫️'} {p.avatar} {p.nickname} {p.carpetazo != null && '📎'}<small className="block opacity-70">{why(p)}</small></span>
             <span>{p.points ? `+$${p.points}M · ` : ''}${p.score}M</span>
           </div>
         ))}
       </div>
-      {state.is_host && <StartButtons room={room} roomId={roomId} label="Nueva Licitación" />}
+      {state.is_host && <StartButtons room={room} roomId={roomId} label={final ? 'Nueva Gestión' : 'Siguiente ronda'} />}
     </section>
   )
 }

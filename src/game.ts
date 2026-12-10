@@ -1,8 +1,9 @@
 import { createClient, type RealtimeChannel } from '@supabase/supabase-js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-const url = import.meta.env.VITE_SUPABASE_URL
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY
+const url = import.meta.env.VITE_SUPABASE_URL || 'https://dmdadmldayrgvihxsmkq.supabase.co'
+// clave publishable: pública por diseño, la seguridad la dan RLS y las RPCs
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_5vxxUPuEd1gmDV6pyJFCjA_dNtC9X9I'
 export const configured = Boolean(url && key)
 export const supabase = createClient(url || 'http://localhost', key || 'missing')
 

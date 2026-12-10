@@ -226,7 +226,7 @@ end $$;
 -- Única fuente de verdad. Filtra los secretos según quién pregunta.
 create or replace function get_state(p_room_id uuid) returns json
 language plpgsql security definer set search_path = public as $$
-declare r rounds; v_room rooms; mine round_players; v_is_val boolean; v_players json; v_round json; v_radar json; v_project text;
+declare r rounds; v_room rooms; mine round_players; v_is_val boolean; v_players json; v_round json; v_radar json; v_project text; v_fit json;
 begin
   if not exists (select 1 from room_players where room_id = p_room_id and user_id = auth.uid()) then
     raise exception 'No estás en esta sala';
@@ -257,6 +257,12 @@ begin
     select secret_project into v_project from public_works where id = r.work_id;
     v_is_val := r.valijero = auth.uid();
 
+    -- Terminado el reparto, se revela qué partidas eran de la obra: es la pista para el allanamiento
+    if r.phase <> 'budgeting' then
+      select json_agg(r.options[i] = any(w.options[1:2]) order by i) into v_fit
+        from generate_series(1, 4) i, public_works w where w.id = r.work_id;
+    end if;
+
     -- Radar: solo lo recibe el Valijero, y solo como temperaturas
     if v_is_val and r.phase = 'budgeting' then
       with heat as (
@@ -280,7 +286,8 @@ begin
       'locked', mine.locked_at is not null,
       'valijero', case when r.phase = 'results' then r.valijero end,
       'caught', r.caught,
-      'radar', v_radar);
+      'radar', v_radar,
+      'fits', v_fit);
   end if;
 
   return json_build_object('now', now(), 'me', auth.uid(), 'code', v_room.code,

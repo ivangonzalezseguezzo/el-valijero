@@ -6,10 +6,11 @@ import './home.css'
 const AVATARS = ['🕴️', '👩‍💼', '👨‍⚖️', '🤵', '👵', '🧔', '😎', '🤑']
 const NAMES = ['DiputadoNuevo', 'MinistraExpress', 'SenadorTurbo', 'ElInterventor']
 const NEWS = '¡Desaparecieron $30M! ● Un ministro asegura que "estaban ahí recién" ● El catering de la Ruta 9 costó más que la ruta ● Allanan despacho y encuentran 14 valijas vacías ● '
-const STEPS = [
-  ['Repartí', 'Todos conocen la obra y reparten 3 fichas.'],
-  ['Robá', 'Uno no la conoce y desvía plata a su valija.'],
-  ['Allaná', 'Voten quién fue antes de que se escape.'],
+const HOW_TO = [
+  ['🗂️', 'Armá una sala y sumá amigos o bots.'],
+  ['💰', 'Todos ven la obra y reparten 3 fichas.'],
+  ['💼', 'Uno es el Valijero: no la ve y desvía plata.'],
+  ['🚨', 'Voten a quién allanar. En 3 rondas, gana el más rico.'],
 ]
 
 export type Session = { room_id: string; code: string }
@@ -57,14 +58,16 @@ export default function Home({ onEnter }: { onEnter: (s: Session) => void }) {
             </motion.div>
             <h1 className="h-title"><small>EL</small> VALIJERO</h1>
             <p className="h-lead">¡Escándalo! Alguien de tu gabinete <mark>se está llevando la plata.</mark></p>
-            <ol className="h-steps">
-              {STEPS.map(([title, text], i) => (
-                <motion.li key={title} initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.7 + i * 0.12 }}>
-                  <b>{i + 1}. {title}</b>
-                  <span>{text}</span>
-                </motion.li>
-              ))}
-            </ol>
+            <section className="h-howto" aria-labelledby="h-howto">
+              <h2 id="h-howto">Cómo se juega</h2>
+              <ol>
+                {HOW_TO.map(([icon, text], i) => (
+                  <motion.li key={text} initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.7 + i * 0.1 }}>
+                    <span aria-hidden="true">{icon}</span> {text}
+                  </motion.li>
+                ))}
+              </ol>
+            </section>
           </header>
 
           <section className="h-file" aria-label="Ficha de ingreso">

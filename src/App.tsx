@@ -246,7 +246,7 @@ function Table({ state, room, roomId }: Props) {
             {state.players.map((p) => (
               <tr key={p.user_id}>
                 <td>{p.avatar} {p.nickname}</td>
-                {round.options.map((o, i) => <td key={o}>{'🪙'.repeat(p.chips?.[i] ?? 0)}</td>)}
+                {round.options.map((o, i) => <td key={o}>{'●'.repeat(p.chips?.[i] ?? 0)}</td>)}
                 <td>{p.lock_ms != null ? `${(p.lock_ms / 1000).toFixed(1)}s` : '—'}</td>
               </tr>
             ))}

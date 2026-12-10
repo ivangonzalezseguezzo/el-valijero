@@ -1,0 +1,15 @@
+{
+  "name": "el-valijero",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --open",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "framer-motion": "^15.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

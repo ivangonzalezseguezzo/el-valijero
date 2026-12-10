@@ -4,8 +4,10 @@ drop table if exists round_players, rounds, room_players, rooms, public_works ca
 create table public_works (
   id uuid primary key default gen_random_uuid(),
   secret_project text not null,
+  -- [1],[2] son de la obra real; [3],[4] de otra obra creíble (señuelo), así el Valijero no la deduce
   options text[] not null,
-  offshore int not null check (offshore between 1 and 4)  -- posición (base 1) de la partida offshore
+  offshore int not null check (offshore between 3 and 4),  -- la 💼 siempre está en el señuelo
+  active boolean not null default true
 );
 
 create table rooms (
@@ -109,7 +111,7 @@ language plpgsql security definer set search_path = public as $$
 declare
   v_work public_works; v_val uuid; v_round uuid; v_order int[]; v_options text[]; v_off int;
   v_start timestamptz := now() + interval '3 seconds';
-  v_n int; p record; v_chips int[]; v_pick int; v_k int;
+  v_n int; p record; v_chips int[]; v_pick int; v_k int; v_guess int;
 begin
   perform 1 from rooms where id = p_room_id and host_id = auth.uid() for update;
   if not found then raise exception 'Solo el anfitrión'; end if;
@@ -123,7 +125,7 @@ begin
     update room_players set score = 0 where room_id = p_room_id;
   end if;
 
-  select w.* into v_work from public_works w
+  select w.* into v_work from public_works w where w.active
     order by (select count(*) from rounds r where r.room_id = p_room_id and r.work_id = w.id), random() limit 1;
   -- se mezclan las partidas para que la posición no delate la offshore
   select array_agg(i order by random()) into v_order from generate_series(1, 4) i;
@@ -144,7 +146,9 @@ begin
   insert into round_players (round_id, user_id) select v_round, user_id from room_players where room_id = p_room_id;
 
   -- Carpetazos: 1 ministro (2 si son 5 o más)
-  update round_players set carpetazo = 1 + floor(random() * 4)::int
+  -- apuntan al señuelo (la mitad de las veces, a la 💼): son la coartada del Valijero
+  update round_players set carpetazo = array_position(v_order,
+      case when random() < 0.5 then v_work.offshore else 7 - v_work.offshore end)
     where round_id = v_round and user_id in (
       select user_id from round_players where round_id = v_round and user_id <> v_val
       order by random() limit case when v_n >= 5 then 2 else 1 end);
@@ -154,14 +158,15 @@ begin
            join room_players m on m.room_id = p_room_id and m.user_id = rp.user_id and m.is_bot
            where rp.round_id = v_round loop
     v_chips := '{0,0,0,0}';
+    v_guess := case when random() < 0.5 then 1 else 3 end;  -- el bot Valijero adivina qué par es la obra
     for v_k in 1..3 loop
       if p.user_id = v_val then
-        v_pick := case when v_k = 1 or random() < 0.25 then v_off else 1 + floor(random() * 4)::int end;
+        v_pick := case when v_k = 1 or random() < 0.25 then v_off
+          else array_position(v_order, v_guess + floor(random() * 2)::int) end;
       elsif v_k = 1 and p.carpetazo is not null then
         v_pick := p.carpetazo;
       else
-        v_pick := 1 + floor(random() * 4)::int;
-        if v_pick = v_off and random() < 0.85 then v_pick := 1 + (v_off % 4); end if;
+        v_pick := array_position(v_order, 1 + floor(random() * 2)::int);
       end if;
       v_chips[v_pick] := v_chips[v_pick] + 1;
     end loop;
@@ -312,14 +317,15 @@ end $$;
 
 revoke execute on function advance_round(uuid) from public, anon, authenticated;
 
+-- Cartas: 2 partidas de la obra real + 2 de una obra señuelo; la última (4) es la 💼
 insert into public_works (secret_project, options, offshore) values
-('Repavimentación de la Ruta 9', '{"Asfalto y maquinaria pesada","Señalización y luminarias","Consultoría externa en Miami","Catering para la inauguración"}', 3),
-('Hospital Modular de Emergencia', '{"Camillas y respiradores","Obra civil y electricidad","Asesoría de imagen del ministro","Compra de ambulancias"}', 3),
-('Festival Nacional de la Empanada', '{"Escenario y sonido","Insumos para cocineros","Alquiler de yate protocolar","Seguridad y vallado"}', 3),
-('Lanzamiento del Satélite Soberano', '{"Componentes aeroespaciales","Ingenieros y software","Viáticos en paraíso fiscal","Estación terrena de control"}', 3),
-('Plan Nacional Contra el Dengue', '{"Fumigación en barrios","Repelentes gratuitos","Campaña de folletos en blanco","Importación de autos de lujo"}', 4),
-('Remodelación del Subte Línea B', '{"Vías y sistemas de frenos","Ventilación en estaciones","Pintura artística invisible","Accesibilidad y ascensores"}', 3),
-('Cumbre Internacional del Clima', '{"Traducción simultánea","Transporte eléctrico oficial","Souvenirs de oro para invitados","Seguridad diplomática"}', 3),
-('Digitalización de Trámites Estatales', '{"Servidores en la nube","Equipo de programación","Licencia de software fantasma","Soporte técnico ciudadano"}', 3),
-('Puente Peatonal sobre el Riachuelo', '{"Estructura de acero y hormigón","Iluminación LED nocturna","Estudio de impacto astrológico","Accesos y rampas"}', 3),
-('Operativo Verano en la Costa', '{"Equipamiento para guardavidas","Puestos sanitarios móviles","Alquiler de carpas VIP privadas","Patrullaje preventivo"}', 3);
+('Repavimentación de la Ruta 9', '{"Asfalto y maquinaria pesada","Señalización vial","Escenario y sonido","Catering para 5.000 invitados"}', 4),
+('Hospital Modular de Emergencia', '{"Camillas y respiradores","Ambulancias equipadas","Césped sintético","Palcos VIP con jacuzzi"}', 4),
+('Festival Nacional de la Empanada', '{"Hornos de barro","Puestos para cocineros","Asfalto premium","Peaje temporal"}', 4),
+('Lanzamiento del Satélite Soberano', '{"Componentes aeroespaciales","Estación terrena de control","Tomógrafo de última generación","Consultoría médica en Suiza"}', 4),
+('Plan Nacional Contra el Dengue', '{"Fumigación en barrios","Repelentes gratuitos","Carpas en la costa","Yate de inspección sanitaria"}', 4),
+('Remodelación del Subte Línea B', '{"Vías y sistemas de frenos","Ventilación en estaciones","Restauración de cuadros","Obra de arte conceptual"}', 4),
+('Cumbre Internacional del Clima', '{"Traducción simultánea","Seguridad diplomática","Ampliación de la pista","Jet privado de prueba"}', 4),
+('Digitalización de Trámites Estatales', '{"Servidores en la nube","Soporte técnico ciudadano","Antena parabólica gigante","Licencias de software a medida"}', 4),
+('Puente Peatonal sobre el Riachuelo', '{"Estructura de acero y hormigón","Rampas de acceso","Telescopio profesional","Estudio de impacto astrológico"}', 4),
+('Operativo Verano en la Costa', '{"Equipamiento para guardavidas","Puestos sanitarios móviles","Máquinas de nieve artificial","Cabañas de descanso en Bariloche"}', 4);

@@ -56,9 +56,17 @@ function Lobby({ state, room, roomId }: Props) {
       </div>
       {state.is_host ? (
         <>
-          <button onClick={() => room.act('add_bot', { p_room_id: roomId })} className="btn btn-secondary w-full">
-            🤖 Agregar Bot Ministro
-          </button>
+          <div className="flex w-full gap-2">
+            <button onClick={() => room.act('add_bot', { p_room_id: roomId })} className="btn btn-secondary flex-1">
+              🤖 Agregar Bot
+            </button>
+            {state.players.length < 4 && (
+              <button className="btn btn-secondary flex-1"
+                onClick={async () => { for (let i = state.players.length; i < 4; i++) await room.act('add_bot', { p_room_id: roomId }) }}>
+                🤖 Jugar con bots
+              </button>
+            )}
+          </div>
           <StartButtons disabled={state.players.length < 3} room={room} roomId={roomId} label="Convocar Licitación" />
           {state.players.length < 3 && <p>Mínimo 3 jugadores</p>}
         </>
@@ -179,15 +187,19 @@ function Table({ state, room, roomId }: Props) {
             }}>
             {signed || round.locked ? '✅ PRESUPUESTO FIRMADO' : `FIRMAR PRESUPUESTO (${used}/3)`}
           </button>
+          {(signed || round.locked) && <p className="text-center">Esperando que firme el gabinete…</p>}
         </>
       )}
 
+      {round.phase !== 'budgeting' && (
+        <p className="text-center text-sm">{round.options.map((o, i) => `[${LETTERS[i]}] ${o}`).join(' · ')}</p>
+      )}
       {round.phase !== 'budgeting' && (
         <table className="audit-table">
           <thead>
             <tr>
               <th>Gabinete</th>
-              {round.options.map((o, i) => <th key={o}>{o} {round.offshore === i && '💼'}</th>)}
+              {round.options.map((o, i) => <th key={o} title={o}>{LETTERS[i]}{round.offshore === i && '💼'}</th>)}
               <th>Firmó</th>
             </tr>
           </thead>

@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { useRoom, type State, type Temp } from './game'
 import Home, { type Session } from './Home'
+import CompartirResultado from './Compartir'
 
 const HEAT: Record<Temp, string> = { cold: '❄️ Frío', warm: '🌡️ Tibio', hot: '🔥 CALIENTE' }
 const LETTERS = ['A', 'B', 'C', 'D']
@@ -277,6 +278,9 @@ function Results({ state, room, roomId }: Props) {
           </div>
         ))}
       </div>
+      <CompartirResultado roomId={roomId} texto={final
+        ? `${ranking[0].nickname} se quedó con $${ranking[0].score}M en El Valijero`
+        : `${valijero.nickname} era el Valijero y ${round.caught ? 'lo allanaron' : 'se la llevó'}`} />
       {state.is_host && <StartButtons room={room} roomId={roomId} label={final ? 'Nueva Gestión' : 'Siguiente ronda'} />}
     </section>
   )

@@ -4,20 +4,26 @@
   "type": "module",
   "scripts": {
     "dev": "vite --open",
-    "build": "tsc --noEmit && vite build"
+    "build": "tsc --noEmit && vite build",
+    "servir": "npm run build && tsx scripts/servir-funciones.ts",
+    "e2e": "playwright test",
+    "probar:reglas": "node --env-file-if-exists=.env.local scripts/probar-reglas.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
+    "@vercel/og": "1.0.1",
     "framer-motion": "^15.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   }

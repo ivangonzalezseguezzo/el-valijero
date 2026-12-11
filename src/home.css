@@ -7,8 +7,20 @@ body { background: radial-gradient(ellipse 90% 60% at 50% 0%, #1f5a42 0%, #0e2a2
 .h-news div { display: flex; width: max-content; animation: h-scroll 28s linear infinite; }
 .h-news span { padding: .5rem 0 0 .75rem; white-space: pre; }
 @keyframes h-scroll { to { transform: translateX(-50%); } }
-.h-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: center; }
-@media (min-width: 52rem) { .h-cols { grid-template-columns: 1.1fr 1fr; gap: 3rem; padding-top: 1.5rem; } }
+.h-cols { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "file" "howto"; gap: 1.5rem; align-items: center; }
+.h-hero { grid-area: hero; } .h-file { grid-area: file; } .h-howto { grid-area: howto; }
+/* celu: la ficha (la acción) sube arriba de "Cómo se juega" y la portada se achica para que "Armar ministerio" entre sin scrollear */
+@media (max-width: 51.99rem) {
+  .h-art svg { width: 150px; height: auto; }
+  .h-stamp { font-size: .95rem; right: -1.75rem; }
+  .h-title { font-size: clamp(3rem, 15vw, 4.5rem); margin: .25rem 0 .5rem; }
+  .h-lead { font-size: 1.05rem; }
+  .h-face { max-height: 3.6rem; font-size: 1.7rem; }
+}
+@media (min-width: 52rem) {
+  .h-cols { grid-template-columns: 1.1fr 1fr; grid-template-areas: "hero file" "howto file"; column-gap: 3rem; row-gap: 0; padding-top: 1.5rem; }
+  .h-howto { align-self: start; }
+}
 .h-hero { text-align: center; }
 .h-art { position: relative; width: max-content; margin: 0 auto; filter: drop-shadow(0 14px 12px #0008); }
 .h-art svg { display: block; }
@@ -20,7 +32,8 @@ body { background: radial-gradient(ellipse 90% 60% at 50% 0%, #1f5a42 0%, #0e2a2
 .h-howto { max-width: 24rem; margin: 1.25rem auto 0; background: #0006; border-top: 3px solid #c9a227; border-radius: .4rem; padding: .75rem 1rem; text-align: left; }
 .h-howto h2 { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 1.1rem; text-transform: uppercase; color: #f0c93a; margin-bottom: .35rem; }
 .h-howto ol { display: grid; gap: .3rem; }
-.h-howto li { display: flex; gap: .5rem; font-size: .9rem; line-height: 1.35; }
+.h-howto li { display: flex; align-items: flex-start; gap: .6rem; font-size: .9rem; line-height: 1.35; }
+.h-ico { flex: none; color: #f0c93a; margin-top: -.1rem; }
 .h-file { position: relative; display: flex; flex-direction: column; gap: .75rem; background: #f1e9d0; color: #14261e; border-radius: 0 .9rem .9rem .9rem; padding: 1.25rem; margin-top: 1.75rem; box-shadow: 0 8px 0 #b9ad87, 0 24px 40px #0008; }
 .h-tab { position: absolute; bottom: 100%; left: 0; background: #f1e9d0; border-radius: .6rem .6rem 0 0; padding: .35rem 1rem; font-family: Anton, Impact, sans-serif; text-transform: uppercase; }
 .h-label { font-size: .75rem; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; margin-bottom: -.35rem; }

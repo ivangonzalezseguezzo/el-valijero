@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">💼</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -28 240 240"><g stroke="#06140e" stroke-width="5" stroke-linejoin="round">
+  <g transform="rotate(-16 76 80)"><rect x="48" y="24" width="56" height="80" rx="5" fill="#7fdc9f"/><circle cx="76" cy="50" r="13" fill="#4fae72"/><text x="76" y="57" text-anchor="middle" font-size="20" font-weight="900" fill="#06140e" stroke="none" font-family="Inter, Arial, sans-serif">$</text></g>
+  <g transform="rotate(-2 118 80)"><rect x="90" y="24" width="56" height="80" rx="5" fill="#7fdc9f"/><circle cx="118" cy="50" r="13" fill="#4fae72"/><text x="118" y="57" text-anchor="middle" font-size="20" font-weight="900" fill="#06140e" stroke="none" font-family="Inter, Arial, sans-serif">$</text></g>
+  <g transform="rotate(15 162 80)"><rect x="134" y="24" width="56" height="80" rx="5" fill="#7fdc9f"/><circle cx="162" cy="50" r="13" fill="#4fae72"/><text x="162" y="57" text-anchor="middle" font-size="20" font-weight="900" fill="#06140e" stroke="none" font-family="Inter, Arial, sans-serif">$</text></g>
+  <path d="M90 74V60q0-10 10-10h40q10 0 10 10v14" fill="none" stroke="#c9a227" stroke-width="11"/>
+  <rect x="22" y="72" width="196" height="100" rx="16" fill="#8a5a2b"/>
+  <path d="M22 108h196" fill="none"/>
+  <rect x="52" y="72" width="16" height="100" fill="#6b431d"/>
+  <rect x="172" y="72" width="16" height="100" fill="#6b431d"/>
+  <rect x="102" y="94" width="36" height="30" rx="6" fill="#c9a227"/>
+  <circle cx="120" cy="109" r="4" fill="#06140e" stroke="none"/>
+</g>
+</svg>
